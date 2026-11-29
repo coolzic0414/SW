@@ -237,11 +237,9 @@ export default function App({ kit = KAKAO_KIT }: { kit?: MapKit }) {
   const [fromCode, setFromCode] = useState(HERE);   // 기본은 현재 위치에서 출발
   // 계단 피하기(편한 길): 계단을 몇 배로 쳐서 웬만하면 돌아가고 에스컬레이터를 반긴다. 막지는 않는다.
   // (예전 '계단 없는 길' 은 계단을 아예 막아서, 확인된 데이터가 적은 이 캠퍼스에선 길이 안 나왔다)
-  const [avoidStairs, setAvoidStairs] = useState(() => { try { return localStorage.getItem("avoid-stairs") === "1"; } catch { return false; } });
-  const toggleStairs = () => setAvoidStairs((v) => {
-    try { localStorage.setItem("avoid-stairs", v ? "0" : "1"); } catch { /* 기억 못 해도 동작은 한다 */ }
-    return !v;
-  });
+  // 앱을 열 때마다 꺼진 채로 시작한다 (켠 것을 기억하지 않는다)
+  const [avoidStairs, setAvoidStairs] = useState(false);
+  const toggleStairs = () => setAvoidStairs((v) => !v);
   const opts: RouteOptions = avoidStairs ? COMFORT_OPTS : NO_OPTS;
   const [snap, setSnap] = useState(0);
   const { here, accuracy, fixAccuracy, status } = useHere();
