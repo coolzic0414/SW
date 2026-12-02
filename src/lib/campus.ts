@@ -152,6 +152,32 @@ export function routeBetween(fromCode: string, toCode: string, opts: RouteOption
   return { ...r, ...expand(graph, r), approachMeters: Math.round(a.approach_meters + b.approach_meters) };
 }
 
+/**
+ * 현재 위치가 건물 안일 때: 그 건물 문 가운데 목적지 건물과 직선으로 가장 가까운 문에서 출발한다.
+ * (건물을 골라 출발할 때는 routeBetween 대로 '가장 빨리 닿는 문')
+ */
+const NEAR_DOOR_SLACK_SEC = 30;
+
+function routeFromNearestDoor(fromCode: string, toCode: string, opts: RouteOptions): CampusRoute | null {
+  const a = snapByCode.get(fromCode);
+  const b = snapByCode.get(toCode);
+  const dest = buildingByCode.get(toCode);
+  const doors = a ? doorsByHub.get(a.node) ?? [] : [];
+  if (!a || !b || !dest || !doors.length) return null;
+  // 목적지 건물의 문까지 거리. 외곽선까지로 재면 문 없는 벽 쪽 모서리가 가깝다고 잡혀 엉뚱한 문으로 나간다
+  // (학예관 → 지역혁신관: 외곽선 기준 정문, 문 기준 동문). 문이 없는 곳은 외곽선까지.
+  const goalDoors = (doorsByHub.get(b.node) ?? []).map((id) => [graph.nodes[id].lat, graph.nodes[id].lon] as [number, number]);
+  const gap = (id: string) => {
+    const p: [number, number] = [graph.nodes[id].lat, graph.nodes[id].lon];
+    if (goalDoors.length) return Math.min(...goalDoors.map((q) => meters(p, q)));
+    return dest.polygon.length >= 3 ? distToRing(p, dest.polygon) : meters(p, dest.center);
+  };
+  const door = doors.reduce((x, y) => (gap(y) < gap(x) ? y : x));
+  const r = findRoute(graph, door, b.node, opts);
+  if (!r) return null;
+  return { ...r, ...expand(graph, r), exitDoor: doorName(door), approachMeters: Math.round(a.approach_meters + b.approach_meters) };
+}
+
 const meters = (a: [number, number], b: [number, number]) =>
   Math.hypot((a[0] - b[0]) * 111_320, (a[1] - b[1]) * 111_320 * Math.cos((a[0] * Math.PI) / 180));
 
@@ -251,7 +277,10 @@ export function routeFromHere(at: [number, number], toCode: string, opts: RouteO
   const inside = buildingAt(at, accuracy);
   if (inside) {
     if (inside.code === toCode) return null;
-    const r = routeBetween(inside.code, toCode, opts);
+    // 목적지 쪽 문이 오르막·돌아가는 길로 이어지면 꽤 느려진다. 30초 넘게 느리면 가장 빨리 닿는 문으로.
+    const near = routeFromNearestDoor(inside.code, toCode, opts);
+    const fast = routeBetween(inside.code, toCode, opts);
+    const r = near && (!fast || near.seconds - fast.seconds <= NEAR_DOOR_SLACK_SEC) ? near : fast ?? near;
     return r ? { ...r, startBuilding: inside } : null;
   }
   const goal = snapByCode.get(toCode);
