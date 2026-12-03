@@ -904,7 +904,10 @@
       ],
       "code": "@학성사1",
       "name": "학성사1",
-      "aliases": [],
+      "aliases": [
+        "학1",
+        "학성1"
+      ],
       "landmark": true,
       "source": "osm"
     },
@@ -943,7 +946,10 @@
       ],
       "code": "@학성사2",
       "name": "학성사2",
-      "aliases": [],
+      "aliases": [
+        "학2",
+        "학성2"
+      ],
       "landmark": true,
       "source": "osm"
     },
@@ -974,7 +980,10 @@
       ],
       "code": "@학성사3",
       "name": "학성사3",
-      "aliases": [],
+      "aliases": [
+        "학3",
+        "학성3"
+      ],
       "landmark": true,
       "polygon_source": "traced",
       "source": "osm"

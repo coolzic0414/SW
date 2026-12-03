@@ -20,15 +20,24 @@
     },
     {
       "osm_name": "학성사1",
-      "aliases": []
+      "aliases": [
+        "학1",
+        "학성1"
+      ]
     },
     {
       "osm_name": "학성사2",
-      "aliases": []
+      "aliases": [
+        "학2",
+        "학성2"
+      ]
     },
     {
       "osm_name": "학성사3",
-      "aliases": []
+      "aliases": [
+        "학3",
+        "학성3"
+      ]
     },
     {
       "osm_name": "글로벌빌리지",

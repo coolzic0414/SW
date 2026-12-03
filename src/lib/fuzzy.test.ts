@@ -19,6 +19,9 @@ test("학생들 줄임말", () => {
   assert.equal(pick("인문대"), "인문과학관");
   assert.equal(pick("향설1"), "향설생활관1");
   assert.equal(pick("향설3"), "향설생활관3");
+  assert.equal(pick("학1"), "학성사1");
+  assert.equal(pick("학2"), "학성사2");
+  assert.equal(pick("학3"), "학성사3");
 });
 
 test("여러 곳에 해당하는 말은 고르지 않고 후보를 다 보여준다", () => {
